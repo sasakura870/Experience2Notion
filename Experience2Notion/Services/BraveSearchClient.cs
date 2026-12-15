@@ -9,14 +9,18 @@ namespace Experience2Notion.Services;
 public class BraveSearchClient
 {
     private readonly ILogger<BraveSearchClient> _logger;
-    private readonly HttpClient _client = new();
+    private readonly HttpClient _client;
 
     public BraveSearchClient(ILogger<BraveSearchClient> logger)
+        : this(logger, new HttpClient(),
+            Environment.GetEnvironmentVariable("BRAVE_SEARCH_API_KEY")
+            ?? throw new ArgumentException("BRAVE_SEARCH_API_KEY が設定されていません。")) { }
+
+    internal BraveSearchClient(ILogger<BraveSearchClient> logger, HttpClient client, string apiKey)
     {
         _logger = logger;
+        _client = client;
 
-        var apiKey = Environment.GetEnvironmentVariable("BRAVE_SEARCH_API_KEY")
-            ?? throw new ArgumentException("BRAVE_SEARCH_API_KEY が設定されていません。");
 
         _client.DefaultRequestHeaders.Add("X-Subscription-Token", apiKey);
         _client.DefaultRequestHeaders.Add("Accept", "application/json");

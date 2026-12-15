@@ -10,11 +10,18 @@ public class GoogleBookSeacher
     readonly ILogger<GoogleBookSeacher> _logger;
     readonly BooksService _service;
 
-    public GoogleBookSeacher(ILogger<GoogleBookSeacher> logger)
+    public GoogleBookSeacher(ILogger<GoogleBookSeacher> logger) : this(logger, CreateService()) { }
+
+    internal GoogleBookSeacher(ILogger<GoogleBookSeacher> logger, BooksService service)
     {
         _logger = logger;
+        _service = service;
+    }
+
+    private static BooksService CreateService()
+    {
         var apiKey = Environment.GetEnvironmentVariable("GOOGLE_BOOKS_API_KEY") ?? throw new ArgumentException("Google Books APIキーが指定されていません。");
-        _service = new BooksService(new BaseClientService.Initializer
+        return new BooksService(new BaseClientService.Initializer
         {
             ApiKey = apiKey,
             ApplicationName = "Experience2Notion"

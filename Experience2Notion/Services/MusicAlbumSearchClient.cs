@@ -15,11 +15,15 @@ public class MusicAlbumSearchClient
     };
 
     private readonly ILogger<MusicAlbumSearchClient> _logger;
-    private readonly HttpClient _client = new();
+    private readonly HttpClient _client;
 
     public MusicAlbumSearchClient(ILogger<MusicAlbumSearchClient> logger)
+        : this(logger, new HttpClient()) { }
+
+    internal MusicAlbumSearchClient(ILogger<MusicAlbumSearchClient> logger, HttpClient client)
     {
         _logger = logger;
+        _client = client;
         _client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("Experience2Notion", "1.0"));
     }
 

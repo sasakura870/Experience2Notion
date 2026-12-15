@@ -24,14 +24,17 @@ public partial class NotionClient
     List<SelectOption> _genres = [];
 
     public NotionClient(ILogger<NotionClient> logger)
+        : this(logger, new HttpClient(), Environment.GetEnvironmentVariable("NOTION_API_KEY"),
+            Environment.GetEnvironmentVariable("NOTION_DB_ID") ?? string.Empty) { }
+
+    internal NotionClient(ILogger<NotionClient> logger, HttpClient client, string? notionApiKey, string databaseId)
     {
         _logger = logger;
-        var notionApiKey = Environment.GetEnvironmentVariable("NOTION_API_KEY");
-        _client = new HttpClient();
+        _client = client;
         _client.DefaultRequestHeaders.Add("Authorization", $"Bearer {notionApiKey}");
         _client.DefaultRequestHeaders.Add("Notion-Version", "2022-06-28");
 
-        _databaseId = Environment.GetEnvironmentVariable("NOTION_DB_ID") ?? string.Empty;
+        _databaseId = databaseId;
         _getDbSchmeUrl = $"https://api.notion.com/v1/databases/{Guid.Parse(_databaseId)}";
 
         LoadProperties();
