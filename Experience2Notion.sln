@@ -5,7 +5,7 @@ VisualStudioVersion = 17.12.35527.113
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Experience2Notion", "Experience2Notion\Experience2Notion.csproj", "{7C0E20EB-AF93-4E0C-B64E-1DB5E06F735E}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Experience2Notion.Tests", "Experience2Notion.Tests\Experience2Notion.Tests.csproj", "{81CCDC94-46DA-4954-834B-C69F243ED036}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Experience2Notion.UnitTests", "Experience2Notion.UnitTests\Experience2Notion.UnitTests.csproj", "{81CCDC94-46DA-4954-834B-C69F243ED036}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

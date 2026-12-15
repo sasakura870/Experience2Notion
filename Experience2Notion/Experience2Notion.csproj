@@ -14,6 +14,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <InternalsVisibleTo Include="Experience2Notion.Tests" />
+    <InternalsVisibleTo Include="Experience2Notion.UnitTests" />
   </ItemGroup>
 </Project>
