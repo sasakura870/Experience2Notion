@@ -25,4 +25,4 @@ jobs:
       - name: ビルド
         run: dotnet build --configuration Release --no-restore
       - name: 回帰テスト
-        run: dotnet test Experience2Notion.Tests --configuration Release --no-build -- RunConfiguration.TreatNoTestsAsError=true
+        run: dotnet test Experience2Notion.UnitTests --configuration Release --no-build -- RunConfiguration.TreatNoTestsAsError=true
