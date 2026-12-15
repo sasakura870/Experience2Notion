@@ -13,4 +13,7 @@
     <PackageReference Include="Microsoft.Extensions.Logging" Version="9.0.8" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Experience2Notion.Tests" />
+  </ItemGroup>
 </Project>

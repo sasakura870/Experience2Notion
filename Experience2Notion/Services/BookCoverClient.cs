@@ -5,10 +5,19 @@ using System.Net;
 
 namespace Experience2Notion.Services;
 
-public class BookCoverClient(ILogger<BookCoverClient> logger)
+public class BookCoverClient
 {
-    private readonly ILogger<BookCoverClient> _logger = logger;
-    private readonly HttpClient _client = new();
+    private readonly ILogger<BookCoverClient> _logger;
+    private readonly HttpClient _client;
+
+    public BookCoverClient(ILogger<BookCoverClient> logger)
+        : this(logger, new HttpClient()) { }
+
+    internal BookCoverClient(ILogger<BookCoverClient> logger, HttpClient client)
+    {
+        _logger = logger;
+        _client = client;
+    }
 
     public async Task<(byte[] ImageData, string Mime)> DownloadCoverAsync(string isbn, Volume.VolumeInfoData book)
     {
