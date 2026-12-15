@@ -1,52 +1,23 @@
 # AGENTS.md
 
-## リポジトリの目的
+この .NET 9 クラスライブラリは [Experience2Notion_App](https://github.com/sasakura870/Experience2Notion_App) から呼ばれ、外部検索、画像取得、Notionへの登録を担当します。
 
-Experience2Notion は、個人の Notion データベースに書籍、音楽アルバム、飲食店の感想ページを作成するための .NET 9 クラスライブラリです。
+## 着手前
 
-Azure Functions の API 本体は関連リポジトリ `Experience2Notion_App` にあり、このリポジトリは外部サービス検索、Notion API ペイロード作成、画像アップロード、Notion ページ作成を担当します。
+- [構成と配置方針](docs/PROJECT_OVERVIEW.md)で対象の処理と呼び出し元を特定し、[技術仕様](docs/TECHNICAL_SPECIFICATION.md)と実装を照合する。環境構築は[セットアップ](docs/SETUP_GUIDE.md)、テストの追加・レビューは[テスト方針](docs/testing-guidelines.md)を参照する。
+- Issueの対応内容、受け入れ条件、対象外、制約、影響範囲、実装の手掛かりを確認する。事実・仮説・未確認事項を分け、コードで確認できる点は調べる。互換性や保存結果に関わる判断が残る場合は着手前に確認する。
+- 調査のみならGitHub DiscussionsのQ&Aで[調査テンプレート](.github/DISCUSSION_TEMPLATE/q-a.yml)を使う。利用できなければ依頼元に回答する。調査中はコード・設定・文書・Notionのデータを変更せず、不要な外部通信を避ける。結論に根拠を添え、変更に移る際は合意した内容をIssueに引き継ぎ、関連するDiscussionと相互リンクする。
 
-主な利用フローは以下です。
+## 実装と互換性
 
-1. iPhone ショートカットで書籍、音楽アルバム、飲食店の情報を取得する。
-2. ショートカットが Azure Functions API を呼び出す。
-3. API がこのライブラリを呼び出す。
-4. このライブラリが必要に応じて外部サービスを検索し、Notion ページを作成する。
-5. API レスポンスをもとに、iPhone 側で作成された Notion ページを開く。
+- 外部通信は Services、Notionのペイロード構造は Models/Notions に置く。Google APIはクライアントライブラリ、その他のHTTP連携は HttpClient を使う。
+- 日本語プロパティ名、日付の割り当て、画像アップロード後に子ブロックを作る順序を維持する。NotionClient は構築時に実際のDBを読み込む。
+- Appと同時に変更しない限り公開クラス・メソッドの形を維持する。Braveの0件時の例外文言もAppが利用する。APIエラーと区別できることを確認する。
+- 依頼と無関係な変更を避ける。APIキー、DB ID、関数キー、ローカル設定をコミットしない。住所、画像、リクエスト本文や秘密情報をログやGitHubに追加しない。
 
-## 技術スタック
+## 検証とGitHub
 
-- 言語: C#
-- ターゲットフレームワーク: .NET 9
-- 出力形式: クラスライブラリ
-- ログ: `Microsoft.Extensions.Logging`
-- Google API は Google API クライアントライブラリを利用する。
-- Notion、Spotify、MusicBrainz、Cover Art Archive、Brave Search、Open Library の画像エンドポイントは `HttpClient` で呼び出す。
-
-## ディレクトリ構成
-
-- `Experience2Notion/Services/`: Notion と外部サービスのクライアント。
-- `Experience2Notion/Models/Notions/`: Notion API のリクエスト/レスポンスモデル。
-- `Experience2Notion/Models/Spotifies/`: Spotify API のレスポンスモデル。
-- `Experience2Notion/Models/Braves/`: Brave Search API のレスポンスモデル。
-- `Experience2Notion/Models/MusicAlbums/`: 音楽アルバム検索で共通利用するモデル。
-- `Experience2Notion/Configs/`: Notion プロパティ名やアイコン URL などの定数。
-- `Experience2Notion/Exceptions/`: プロジェクト固有の例外。
-
-## 実装時の注意
-
-- API リポジトリ側も同時に変更しない限り、公開クラスや公開メソッドの形は維持する。
-- Notion データベースのプロパティ名は日本語文字列に依存している。プロパティ名の変更は互換性に影響するため慎重に扱う。
-- `NotionClient` はコンストラクタで Notion データベースの選択肢を読み込む。`NOTION_API_KEY` と `NOTION_DB_ID` が必要。
-- `BraveSearchClient` は `BRAVE_SEARCH_API_KEY` が必要。検索結果0件およびAPIエラー時は `Experience2NotionException` を投げる。
-- Notion API バージョンは `2022-06-28` を利用している。
-- 画像は Notion file upload API にアップロードしてから、ページの child block に追加する。
-- 書籍ページでは `発売日`、飲食店ページでは `開始日` と `完了日`、飲食店の住所では `場所` を利用する。
-- 外部 API 呼び出しは service クラスに閉じ込め、Notion のペイロード構造は Notion model 側に寄せる。
-- シークレット、API キー、データベース ID、ローカル環境値はコミットしない。
-
-## 検証
-
-- コード変更後はリポジトリルートで `dotnet build` を実行する。
-- 現時点ではテストプロジェクトは存在しない。今後テストを追加する場合は、外部 HTTP/API 呼び出しをライブサービスではなくモック化する。
-- Azure Functions API との契約に影響する変更は、関連リポジトリ `Experience2Notion_App` と合わせて確認する。
+- コード変更後はルートで `dotnet build` を実行する。公開契約を変更するときはAppの呼び出し元も確認し、両方をビルドする。 自動テストでは外部通信をモック化する。
+- 文書、Issue、PR、レビュー、コードコメントは日本語、識別子は英語で書く。GitHub操作には原則 `gh` を使い、ブランチ名は `codex/iss123_short_description` を基本とする。
+- 変更には[バグ](.github/ISSUE_TEMPLATE/0_bug.md)、[機能変更](.github/ISSUE_TEMPLATE/1_enhancement.md)、[保守](.github/ISSUE_TEMPLATE/2_maintenance.md)から選ぶ。[PRテンプレート](.github/PULL_REQUEST_TEMPLATE.md)に受け入れ条件を原文のまま転記し、項目ごとに対応と確認結果を示す。
+- 手動確認には前提・手順・期待結果を記す。未実施の検証、理由、残るリスクを明記する。両リポジトリを変更する場合はPRを相互に参照し、適用順を示す。個別の作業記録はIssue・PRに残し、恒久的な仕様・方針を文書に反映する。
