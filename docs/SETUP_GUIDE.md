@@ -25,3 +25,20 @@ dotnet build --no-restore
 ## 実行前の確認
 
 Notion連携に対象DBの読み取り・ページ作成に必要なアクセスを付与し、[保存仕様](TECHNICAL_SPECIFICATION.md)の名前・型・選択肢を照合する。NotionClient の生成時に失敗する場合、キーと対象DBの組み合わせ、アクセス権、選択肢の順に確認する。ログを共有するときはIDや検索語を伏せる。
+
+## CIの再現
+
+PRとmainへのpushで、対象フレームワークに合わせて .NET 9 SDK を使用する。
+global.json はインストール済みの9.0系から最新の機能バンドを選ぶ。
+
+リポジトリのルートで次を実行する。本番用の環境変数やAPIキーは不要。
+
+```powershell
+dotnet --version
+dotnet restore
+dotnet build --configuration Release --no-restore
+dotnet test Experience2Notion.UnitTests --configuration Release --no-build -- RunConfiguration.TreatNoTestsAsError=true
+```
+
+テスト未検出も失敗とする。確認するには上記のテストコマンドの `--no-build` の直後に
+`--filter FullyQualifiedName~NoSuchCase` を追加し、終了コードが0以外になることを確認する。
