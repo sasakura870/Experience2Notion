@@ -1,6 +1,6 @@
 # プロジェクト概要
 
-このプロジェクトは .NET 9 のクラスライブラリで、HTTPの入口は [Experience2Notion_App](https://github.com/sasakura870/Experience2Notion_App) にある。Appが入力検証と呼び出し順を決め、各サービスが外部通信を行う。ログには Microsoft.Extensions.Logging を使う。
+このプロジェクトは .NET 10 のクラスライブラリで、HTTPの入口は [Experience2Notion_App](https://github.com/sasakura870/Experience2Notion_App) にある。Appが入力検証と呼び出し順を決め、各サービスが外部通信を行う。ログには Microsoft.Extensions.Logging を使う。
 
 ## 変更箇所の選び方
 

@@ -1,9 +1,10 @@
 ﻿using System.Text.Json.Serialization;
 
 namespace Experience2Notion.Models.Notions.Blocks;
-[JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
-[JsonDerivedType(typeof(ParagraphBlock), "paragraph")]
-[JsonDerivedType(typeof(ImageBlock), "image")]
+
+// Notion の type は各ブロックの Type で出力し、派生型の登録には識別子を指定しない。
+[JsonDerivedType(typeof(ParagraphBlock))]
+[JsonDerivedType(typeof(ImageBlock))]
 public abstract class BlockBase
 {
     [JsonPropertyName("object")]
