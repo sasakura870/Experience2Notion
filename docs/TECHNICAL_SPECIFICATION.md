@@ -8,7 +8,7 @@
 
 ## Notionへの登録
 
-[NotionClient](../Experience2Notion/Services/NotionClient.cs) は Notion-Version `2022-06-28` を指定し、構築時にDBから選択肢を読み込む。UploadImageAsync は file_uploads でIDを取得し、send にmultipartで送信する。Appが受け取ったIDをページ作成メソッドへ渡し、画像ごとに空の段落と file_upload 形式の画像ブロックを順に追加する。
+[NotionClient](../Experience2Notion/Services/NotionClient.cs) は Notion-Version `2022-06-28` を指定し、構築時にDBから選択肢を読み込む。UploadImageAsync は file_uploads でIDを取得し、send にmultipartで送信する。Appが受け取ったIDをページ作成メソッドへ渡し、画像ごとに空の段落と file_upload 形式の画像ブロックを順に追加する。各子ブロックの直下には、通常のプロパティとして `type`（`paragraph` または `image`）を一度だけ出力する。
 
 [PageProperties](../Experience2Notion/Models/Notions/Properties/PageProperties.cs) の共通項目は タイトル（title）、リンク（url）、ステータス（status、未着手）、ジャンル（select）。著者/アーティスト（multi_select）は同名の選択肢を再利用し、未登録なら名前を渡す。
 

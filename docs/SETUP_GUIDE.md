@@ -1,6 +1,6 @@
 # セットアップ
 
-.NET 9 SDKを用意し、Experience2Notion.sln のあるディレクトリで実行する。
+.NET 10 SDKを用意し、Experience2Notion.sln のあるディレクトリで実行する。
 
 ```powershell
 dotnet --list-sdks
@@ -28,8 +28,8 @@ Notion連携に対象DBの読み取り・ページ作成に必要なアクセス
 
 ## CIの再現
 
-PRとmainへのpushで、対象フレームワークに合わせて .NET 9 SDK を使用する。
-global.json はインストール済みの9.0系から最新の機能バンドを選ぶ。
+PRとmainへのpushで、対象フレームワークに合わせて .NET 10 SDK を使用する。
+global.json はインストール済みの10.0系から最新の機能バンドを選ぶ。
 
 リポジトリのルートで次を実行する。本番用の環境変数やAPIキーは不要。
 

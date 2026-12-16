@@ -1,6 +1,6 @@
 # AGENTS.md
 
-この .NET 9 クラスライブラリは [Experience2Notion_App](https://github.com/sasakura870/Experience2Notion_App) から呼ばれ、外部検索、画像取得、Notionへの登録を担当します。
+この .NET 10 クラスライブラリは [Experience2Notion_App](https://github.com/sasakura870/Experience2Notion_App) から呼ばれ、外部検索、画像取得、Notionへの登録を担当します。
 
 ## 着手前
 

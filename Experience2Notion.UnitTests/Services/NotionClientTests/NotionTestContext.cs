@@ -47,11 +47,21 @@ internal sealed class NotionTestContext : IDisposable
         Assert.Equal(ids.Length * 2, children.GetArrayLength());
         for (int i = 0; i < ids.Length; i++)
         {
-            Assert.Empty(children[2 * i].GetProperty("paragraph").GetProperty("rich_text").EnumerateArray());
-            var image = children[2 * i + 1].GetProperty("image");
+            var paragraph = children[2 * i];
+            var imageBlock = children[2 * i + 1];
+            AssertBlockType(paragraph, "paragraph");
+            AssertBlockType(imageBlock, "image");
+            Assert.Empty(paragraph.GetProperty("paragraph").GetProperty("rich_text").EnumerateArray());
+            var image = imageBlock.GetProperty("image");
             Assert.Equal("file_upload", image.GetProperty("type").GetString());
             Assert.Equal(ids[i], image.GetProperty("file_upload").GetProperty("id").GetString());
         }
+    }
+
+    private static void AssertBlockType(JsonElement block, string expected)
+    {
+        var type = Assert.Single(block.EnumerateObject(), property => property.NameEquals("type"));
+        Assert.Equal(expected, type.Value.GetString());
     }
 
     public static string? Start(JsonElement props, string key)

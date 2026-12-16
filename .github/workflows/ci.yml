@@ -19,7 +19,9 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 9.0.x
+          dotnet-version: 10.0.x
+      - name: SDK バージョンの確認
+        run: dotnet --version
       - name: 依存関係の復元
         run: dotnet restore
       - name: ビルド
