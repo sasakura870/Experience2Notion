@@ -1,6 +1,6 @@
 # Codex Cloud での .NET 10 検証
 
-Linux x64、Bash、Python 3、curl、GNU tar・coreutils・findutils、flock、.NETのOS依存ライブラリが必要。書き込み可能な個人専用の /workspace/.e2n を使う。別の隔離先を使う場合は E2N_CACHE_DIR に自分が所有する絶対パスを指定する。HOME と通常シェルの PATH は変えない。
+Linux x64、Bash、Python 3、curl、GNU tar・coreutils・findutils、flock、.NETのOS依存ライブラリが必要。書き込み可能な個人専用の /workspace/.e2n を使う。別の隔離先を使う場合は E2N_CACHE_DIR に自分が所有する絶対パスを指定する。通常シェルの HOME と PATH、呼び出し元の GitHub CLI の設定は変えない。
 
 ## 起動前
 
@@ -18,7 +18,7 @@ bash scripts/cloud/verify.sh
 bash scripts/cloud/dotnet.sh --info
 ```
 
-App からの個別実行は bash ../Experience2Notion/scripts/cloud/dotnet.sh build。ランチャーは呼び出し元の作業ディレクトリを維持し、CLI と NuGet の書き込み先を子プロセス内で設定する。
+App からの個別実行は bash ../Experience2Notion/scripts/cloud/dotnet.sh build。ランチャーは呼び出し元の作業ディレクトリを維持し、CLI と NuGet の書き込み先を子プロセス内で設定する。読み取り専用のホームで NuGet-Migrations の初期化が失敗するため、dotnet とその子孫に限り HOME を DOTNET_CLI_HOME 配下の home にする。通常のユーザー別 NuGet 設定や認証情報は引き継がない。
 
 - downloading は自動取得、cache verified は既存ファイルの照合成功。通常PATHの成功やタスク間の永続化とは別々に判定する。
 - SDK 10.0.405、NuGet保存先、restore、Releaseビルド、テスト件数（移行時の基準はライブラリ17件、App18件）、失敗・スキップ各0、警告、終了時のgit statusを確認する。未検出・件数減少・想定外の変更があれば停止する。

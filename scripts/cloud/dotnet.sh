@@ -9,8 +9,8 @@ export NUGET_HTTP_CACHE_PATH="$DOTNET_CLI_HOME/http"
 export NUGET_PLUGINS_CACHE_PATH="$DOTNET_CLI_HOME/plugins"
 export TMPDIR="$DOTNET_CLI_HOME/tmp"
 export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
-for path in "$DOTNET_CLI_HOME" "$NUGET_PACKAGES" "$NUGET_HTTP_CACHE_PATH" "$NUGET_PLUGINS_CACHE_PATH" "$TMPDIR"; do
+for path in "$DOTNET_CLI_HOME" "$DOTNET_CLI_HOME/home" "$NUGET_PACKAGES" "$NUGET_HTTP_CACHE_PATH" "$NUGET_PLUGINS_CACHE_PATH" "$TMPDIR"; do
     mkdir -p "$path"
     [[ -w $path ]]
 done
-exec "$root/dotnet" "$@"
+exec env HOME="$DOTNET_CLI_HOME/home" "$root/dotnet" "$@"
