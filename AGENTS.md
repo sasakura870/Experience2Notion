@@ -23,3 +23,5 @@
 - 文書、Issue、PR、レビュー、コードコメントは日本語、識別子は英語で書く。ただし、テストメソッド名は[テスト実装規約](docs/testing-guidelines.md)に従い日本語で書く。GitHub操作には原則 `gh` を使い、ブランチ名は `codex/iss123_short_description` を基本とする。
 - 変更には[バグ](.github/ISSUE_TEMPLATE/0_bug.md)、[機能変更](.github/ISSUE_TEMPLATE/1_enhancement.md)、[保守](.github/ISSUE_TEMPLATE/2_maintenance.md)から選ぶ。[PRテンプレート](.github/PULL_REQUEST_TEMPLATE.md)に受け入れ条件を原文のまま転記し、項目ごとに対応と確認結果を示す。
 - 手動確認には前提・手順・期待結果を記す。未実施の検証、理由、残るリスクを明記する。両リポジトリを変更する場合はPRを相互に参照し、適用順を示す。個別の作業記録はIssue・PRに残し、恒久的な仕様・方針を文書に反映する。
+
+Codex Cloud での構築と検証は [共通手順](docs/CLOUD_SETUP.md) と [起動スキル](.agents/skills/e2n-cloud-setup/SKILL.md) に従う。通常シェルを先に確認し、失敗時は独自復旧せず停止する。
