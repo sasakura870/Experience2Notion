@@ -1,5 +1,7 @@
 # 自律保守の判断基準
 
+Draft作成後は[独立レビューと指摘対応](independent-review.md)に進む。自動承認・自動マージは行わない。
+
 Experience2Notion と Experience2Notion_App の手動・定期の保守候補に共通の基準を置く。ライブラリが両方の候補と作業量を集計し、[App](https://github.com/sasakura870/Experience2Notion_App) は同リポジトリの `docs/autonomous-maintenance.md` も適用する。App側の基準を取得できなければ、影響のある作業は調査で止める。ここではスケジュールを登録しない。
 
 [共通監視](monitoring.md) に従い、定期点検では調査・報告と許可されたIssue作成までにとどめる。
