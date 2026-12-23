@@ -22,6 +22,10 @@ jobs:
           dotnet-version: 10.0.x
       - name: SDK バージョンの確認
         run: dotnet --version
+      - name: 自律保守の停止条件
+        run: |
+          python3 scripts/test_draft_gate.py
+          python3 scripts/test_review_gate.py
       - name: 依存関係の復元
         run: dotnet restore
       - name: ビルド
