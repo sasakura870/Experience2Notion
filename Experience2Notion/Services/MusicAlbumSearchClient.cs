@@ -16,15 +16,20 @@ public class MusicAlbumSearchClient
 
     private readonly ILogger<MusicAlbumSearchClient> _logger;
     private readonly HttpClient _client;
+    private readonly SemaphoreSlim _sendGate = new(1, 1);
+    private readonly TimeProvider _clock;
+    private long? _lastStart;
 
     public MusicAlbumSearchClient(ILogger<MusicAlbumSearchClient> logger)
         : this(logger, new HttpClient()) { }
 
-    internal MusicAlbumSearchClient(ILogger<MusicAlbumSearchClient> logger, HttpClient client)
+    internal MusicAlbumSearchClient(ILogger<MusicAlbumSearchClient> logger, HttpClient client, TimeProvider? clock = null)
     {
         _logger = logger;
         _client = client;
+        _clock = clock ?? TimeProvider.System;
         _client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("Experience2Notion", "1.0"));
+        _client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("(https://github.com/sasakura870/Experience2Notion/issues)"));
     }
 
     public async Task<Album?> SearchAlbumAsync(string albumName, string artist)
@@ -69,11 +74,93 @@ public class MusicAlbumSearchClient
     {
         var query = $"release:\"{albumName}\" AND artist:\"{artist}\"";
         var url = $"https://musicbrainz.org/ws/2/release?query={Uri.EscapeDataString(query)}&fmt=json&limit=10";
-        using var response = await _client.GetAsync(url);
+        using var response = await SendSearchAsync(url);
         response.EnsureSuccessStatusCode();
 
         using var stream = await response.Content.ReadAsStreamAsync();
         return await JsonSerializer.DeserializeAsync<MusicBrainzSearchResponse>(stream, JsonOptions);
+    }
+
+    private async Task<HttpResponseMessage> SendSearchAsync(string url)
+    {
+        var remaining = TimeSpan.FromSeconds(10);
+        var started = _clock.GetTimestamp();
+        var pending = await StartSearchAsync(url, started, TimeSpan.Zero, null);
+        for (var attempt = 1; ; attempt++)
+        {
+            var response = await pending!.Response;
+            var retryAfter = response.Headers.RetryAfter;
+            _logger.LogInformation("音楽検索の試行{Attempt} HTTP {StatusCode} Retry-After指定 {HasRetryAfter}",
+                attempt, (int)response.StatusCode, retryAfter != null);
+            if (response.StatusCode != HttpStatusCode.ServiceUnavailable)
+                return response;
+            if (attempt == 3)
+            {
+                _logger.LogWarning("音楽検索の再試行回数が上限に達しました。");
+                return response;
+            }
+
+            started = _clock.GetTimestamp();
+            var delay = TimeSpan.FromSeconds(2 * attempt);
+            var requested = retryAfter?.Delta ?? retryAfter?.Date - _clock.GetUtcNow();
+            if (requested > delay)
+                delay = requested.Value;
+
+            try
+            {
+                pending = await StartSearchAsync(url, started, delay, remaining);
+                if (pending == null)
+                {
+                    _logger.LogWarning("音楽検索の累計待機上限を超えるため再試行を終了します。");
+                    return response;
+                }
+            }
+            catch
+            {
+                response.Dispose();
+                throw;
+            }
+            response.Dispose();
+            var waited = pending.Waited;
+            remaining -= waited;
+            _logger.LogInformation("音楽検索の再試行待機 {WaitMs}ms", waited.TotalMilliseconds);
+        }
+    }
+
+    private sealed record SearchAttempt(Task<HttpResponseMessage> Response, TimeSpan Waited);
+
+    // 再試行の待機中と応答待ちの間は別の検索を妨げない。
+    private async Task<SearchAttempt?> StartSearchAsync(
+        string url, long started, TimeSpan delay, TimeSpan? budget)
+    {
+        if (delay > budget)
+            return null;
+        await Task.Delay(delay, _clock);
+        var timeout = budget - _clock.GetElapsedTime(started);
+        if (timeout < TimeSpan.Zero || !await _sendGate.WaitAsync(timeout ?? Timeout.InfiniteTimeSpan))
+            return null;
+        try
+        {
+            while (_lastStart is long last)
+            {
+                var gap = TimeSpan.FromSeconds(1) - _clock.GetElapsedTime(last);
+                if (gap <= TimeSpan.Zero)
+                    break;
+                if (_clock.GetElapsedTime(started) + gap > budget)
+                    return null;
+                await Task.Delay(TimeSpan.FromMilliseconds(Math.Ceiling(gap.TotalMilliseconds)), _clock);
+            }
+            if (_clock.GetElapsedTime(started) > budget)
+                return null;
+            var waited = _clock.GetElapsedTime(started);
+            var response = _client.GetAsync(url);
+            _lastStart = _clock.GetTimestamp();
+            return new SearchAttempt(response, waited);
+        }
+        finally
+        {
+            _sendGate.Release();
+        }
     }
 
     private static MusicBrainzRelease? SelectRelease(List<MusicBrainzRelease> releases, string albumName, string artist)
