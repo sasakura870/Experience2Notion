@@ -2,6 +2,8 @@
 
 ## 検索と画像取得
 
+MusicBrainzの検索式では、作品名とアーティスト名に含まれるバックスラッシュと二重引用符をLuceneの引用句用にエスケープしてから、検索式全体をURLエンコードする。
+
 MusicBrainzのUser-Agentには連絡先として公開IssuesのURLを含める。同一クライアントの検索開始間隔は再試行を含め1秒以上。プロセスをまたぐ場合や送信元IPを共有する場合、IP全体の頻度は保証できない。検索GETの503だけを最大2回再試行し、2秒、4秒の待機とRetry-Afterの遅い方を守る。累計再送待ちが10秒を超える場合は直近の503で終了する。初回の順番待ちと通信時間は上限に含めない。
 
 - **書籍**　[GoogleBookSeacher](../Experience2Notion/Services/GoogleBookSeacher.cs) は Google Books の `isbn:` 検索の先頭を返し、0件なら Experience2NotionException を投げる。[BookCoverClient](../Experience2Notion/Services/BookCoverClient.cs) はISBNからハイフンと空白を除いてOpen Libraryを参照する。404ならGoogle Booksの ExtraLarge、Large、Medium、Small、Thumbnail、SmallThumbnail の順で最初の非null URLを選ぶ。URLなし・代替先404は独自例外、その他のHTTP失敗は EnsureSuccessStatusCode で伝播する。
