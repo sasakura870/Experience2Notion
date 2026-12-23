@@ -95,3 +95,5 @@ foreach ($repo in 'sasakura870/Experience2Notion','sasakura870/Experience2Notion
 | 429で再検索する案 | 判断待ち | 判断待ち |
 
 模擬起票は初回2件、再実行0件。未解決のままなら週報は新規2、未対応2、判断待ち1、監視失敗1情報源（2回）。告知もコードも変わらず取得に成功した場合は差分なしと記録する。
+
+Phase 3は読み取り・提案が基本で、明示許可時のみ自動Issue起票まで。実装・push・PR作成は禁止。別途許可されたPhase 4への引き継ぎは[隔離実装手順](autonomous-maintenance.md)に従う。
