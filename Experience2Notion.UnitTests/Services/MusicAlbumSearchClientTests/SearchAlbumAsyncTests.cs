@@ -7,6 +7,22 @@ namespace Experience2Notion.UnitTests.Services.MusicAlbumSearchClientTests;
 
 public class SearchAlbumAsyncTests
 {
+    [Theory]
+    [InlineData("春の歌", "Example", "release:\"春の歌\" AND artist:\"Example\"")]
+    [InlineData("A\"B\\C", "X\\Y\"Z", "release:\"A\\\"B\\\\C\" AND artist:\"X\\\\Y\\\"Z\"")]
+    [InlineData("A\\", "X\" AND artist:\"Y", "release:\"A\\\\\" AND artist:\"X\\\" AND artist:\\\"Y\"")]
+    public async Task 引用符とバックスラッシュを検索値の中だけでエスケープする(string title, string artist, string expected)
+    {
+        var handler = new RecordingHttpHandler((OK, """{"releases":[]}"""));
+        using var http = new HttpClient(handler);
+        var client = new MusicAlbumSearchClient(NullLogger<MusicAlbumSearchClient>.Instance, http);
+
+        Assert.Null(await client.SearchAlbumAsync(title, artist));
+
+        var uri = Assert.Single(handler.Calls);
+        Assert.Equal($"?query={expected}&fmt=json&limit=10", Uri.UnescapeDataString(uri.Query));
+    }
+
     [Fact]
     public async Task 同名作品ではアーティストが一致して発売日が判明している最古の作品を選ぶ()
     {

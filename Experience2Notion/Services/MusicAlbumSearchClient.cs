@@ -72,7 +72,7 @@ public class MusicAlbumSearchClient
 
     private async Task<MusicBrainzSearchResponse?> SearchMusicBrainzAsync(string albumName, string artist)
     {
-        var query = $"release:\"{albumName}\" AND artist:\"{artist}\"";
+        var query = $"release:\"{EscapePhrase(albumName)}\" AND artist:\"{EscapePhrase(artist)}\"";
         var url = $"https://musicbrainz.org/ws/2/release?query={Uri.EscapeDataString(query)}&fmt=json&limit=10";
         using var response = await SendSearchAsync(url);
         response.EnsureSuccessStatusCode();
@@ -80,6 +80,9 @@ public class MusicAlbumSearchClient
         using var stream = await response.Content.ReadAsStreamAsync();
         return await JsonSerializer.DeserializeAsync<MusicBrainzSearchResponse>(stream, JsonOptions);
     }
+
+    private static string EscapePhrase(string value)
+        => value.Replace("\\", "\\\\").Replace("\"", "\\\"");
 
     private async Task<HttpResponseMessage> SendSearchAsync(string url)
     {
