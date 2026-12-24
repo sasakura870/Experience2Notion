@@ -50,6 +50,8 @@ foreach ($repo in 'sasakura870/Experience2Notion','sasakura870/Experience2Notion
 
 ### 記録と週報
 
+人間承認の試行中は[変更種別ごとの実績評価](merge-assessment.md)を日々更新し、日曜の週報に両リポジトリの累計を別々に添える。
+
 起点のタスク履歴に次の形式で残す。本文・画像・住所・秘密情報・生ログは残さない。期限は公式の根拠がある日付だけを記録し、推定や仮の日付は使わない。
 
 ```text
