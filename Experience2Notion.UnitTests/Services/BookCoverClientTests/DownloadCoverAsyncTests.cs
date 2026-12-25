@@ -14,6 +14,21 @@ public class DownloadCoverAsyncTests
     };
 
     [Fact]
+    public async Task OpenLibraryで書影を取得できた場合はGoogleBooksにアクセスせず取得した画像を返す()
+    {
+        var handler = new RecordingHttpHandler((OK, "cover"), (OK, "fallback"));
+        using var http = new HttpClient(handler);
+        var client = new BookCoverClient(NullLogger<BookCoverClient>.Instance, http);
+
+        var result = await client.DownloadCoverAsync("1-2 3", Book());
+
+        var request = Assert.Single(handler.Calls);
+        Assert.Equal("https://covers.openlibrary.org/b/isbn/123-L.jpg?default=false", request.AbsoluteUri);
+        Assert.Equal("cover"u8.ToArray(), result.ImageData);
+        Assert.Equal("text/plain", result.Mime);
+    }
+
+    [Fact]
     public async Task 書影取得が404の場合はGoogleBooksの最大サイズの画像を取得する()
     {
         var handler = new RecordingHttpHandler((NotFound, ""), (OK, "data"));
