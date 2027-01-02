@@ -16,3 +16,5 @@ Phase 5では[独立レビュー](../../../docs/independent-review.md)に従い�
 許可された変更だけを対象Issueの範囲で進める。[テスト実装規約](../../../docs/testing-guidelines.md) に沿って検証し、ビルド・テストが失敗したらPR作成を止める。
 
 Phase 3の監視は読み取り・提案と明示許可時の起票まで。Phase 4は別途許可された隔離タスクだけで、実行ID・両main SHA・Issue・権限・検証・残枠を引き継ぐ。[隔離実装手順](../../../docs/autonomous-maintenance.md)の共通判定を毎回使い、停止理由の解消と再検索後に未完了分だけ再開する。
+
+定期監視の両リポジトリで[起票元の照合](../../../docs/autonomous-maintenance.md#起票元の照合)を実装前、push直前、Draft投稿直前に行う。親の起票操作・許可の原記録を参照できない場合は停止し、判定用の値を推測しない。
