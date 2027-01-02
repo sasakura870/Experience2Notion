@@ -1,4 +1,5 @@
-﻿using Experience2Notion.Services;
+﻿using Experience2Notion.Exceptions;
+using Experience2Notion.Services;
 using Experience2Notion.UnitTests.TestDoubles;
 using Google.Apis.Books.v1.Data;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -52,5 +53,50 @@ public class DownloadCoverAsyncTests
 
         Assert.Equal(InternalServerError, error.StatusCode);
         Assert.Single(handler.Calls);
+    }
+
+    [Fact]
+    public async Task OpenLibraryが404で代替画像URLがない場合は追加通信せず書影なしの例外を送出する()
+    {
+        var handler = new RecordingHttpHandler((NotFound, ""), (OK, "unexpected"));
+        using var http = new HttpClient(handler);
+        var client = new BookCoverClient(NullLogger<BookCoverClient>.Instance, http);
+
+        var error = await Assert.ThrowsAsync<Experience2NotionException>(
+            () => client.DownloadCoverAsync("123", new Volume.VolumeInfoData()));
+
+        Assert.Equal("書籍の表紙画像が見つかりませんでした。", error.Message);
+        Assert.Equal(["https://covers.openlibrary.org/b/isbn/123-L.jpg?default=false"],
+            handler.Calls.Select(uri => uri.AbsoluteUri));
+    }
+
+    [Fact]
+    public async Task OpenLibraryが404で代替先も404の場合は書影なしの例外を送出する()
+    {
+        var handler = new RecordingHttpHandler((NotFound, ""), (NotFound, ""), (OK, "unexpected"));
+        using var http = new HttpClient(handler);
+        var client = new BookCoverClient(NullLogger<BookCoverClient>.Instance, http);
+
+        var error = await Assert.ThrowsAsync<Experience2NotionException>(
+            () => client.DownloadCoverAsync("123", Book()));
+
+        Assert.Equal("書籍の表紙画像が見つかりませんでした。", error.Message);
+        Assert.Equal(["https://covers.openlibrary.org/b/isbn/123-L.jpg?default=false", "https://example.test/large"],
+            handler.Calls.Select(uri => uri.AbsoluteUri));
+    }
+
+    [Fact]
+    public async Task OpenLibraryが404で代替先が500の場合は再試行せずHTTP500の例外を伝播する()
+    {
+        var handler = new RecordingHttpHandler((NotFound, ""), (InternalServerError, ""), (OK, "unexpected"));
+        using var http = new HttpClient(handler);
+        var client = new BookCoverClient(NullLogger<BookCoverClient>.Instance, http);
+
+        var error = await Assert.ThrowsAsync<HttpRequestException>(
+            () => client.DownloadCoverAsync("123", Book()));
+
+        Assert.Equal(InternalServerError, error.StatusCode);
+        Assert.Equal(["https://covers.openlibrary.org/b/isbn/123-L.jpg?default=false", "https://example.test/large"],
+            handler.Calls.Select(uri => uri.AbsoluteUri));
     }
 }
