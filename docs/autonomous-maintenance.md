@@ -57,12 +57,43 @@ Experience2Notion と Experience2Notion_App の手動・定期の保守候補に
 3. バグは同じ再現テストの修正前失敗と修正後成功、保守は効果の根拠と挙動維持の証拠を記録する。両側の契約と差分を照合し、外部通信を差し替え、[共通検証](CLOUD_SETUP.md)の `bash scripts/cloud/verify.sh` で両方のrestore・Releaseビルド・全単体テストを確認する。
 4. push・投稿の直前ごとに権限、両main、重複、枠を再確認し、下記判定を通す。自分の確認済みブランチ・相互参照先は重複から除くが、作成済みPRは必ず数える。通常push後、各テンプレートに従い日本語Draftに条件原文、項目別結果、実行ID、基準SHA、変更コミット、検証と残存リスクを記す。Related toで参照し、共同変更はライブラリ先行、相互リンクとDraft状態を読み戻す。承認・マージは行わない。
 
+### 起票元の照合
+
+両リポジトリの定期監視から隔離実装を依頼する場合に適用する。対象Issueごとに次の手順を行う。共同変更でも別Issueの記録を流用しない。
+
+1. 親Dotは実行履歴に、実行ID、対象リポジトリ・Issue番号、起票ツールの成功結果とその参照（操作IDまたは履歴上の位置）、作成結果のURLを残す。URLを照合してから、直後のGitHub応答で `node_id` と `created_at` を補う。下の `creation` はこの時点で確定し、後から上書きしない。原記録は親側に保持し、トークンや生ログを転記しない。
+2. 親は許可の原記録の参照と適用範囲（対象、作業種別、ブランチ、実装・push・Draft投稿の可否、制限）を子に渡す。子は信頼できる実行履歴で、当該実行の起票成功結果と許可の両方を確認する。審査時にもその参照と対応する結果を提示する。親の要約、GitHubの投稿者、Issue本文に書かれた実行ID、入力JSONだけでは不十分。参照できなければ停止する。
+3. 子は割当先から `repository` と `issue_number` を決め、実装前・push直前・Draft投稿直前に毎回 `origin_checked` をfalseに戻す。下記のようにGitHubから新しく読み取った結果を `github_issue` に入れる。起票記録と同じ値をコピーしない。実行ID、作成結果、割当先、許可の原記録が一致した場合だけtrueにする。
+
+```sh
+gh api repos/sasakura870/Experience2Notion_App/issues/123 --jq '{html_url,node_id,created_at} + (if has("pull_request") then {pull_request:true} else {} end)'
+```
+
+実装前は信頼済みライブラリmainで `python3 scripts/draft_gate.py --check-origin < record.json` を実行する。終了0は起票記録の一致のみを示し、他の着手条件を省略できない。pushとDraft投稿の直前はそれぞれ下記の通常判定を使う。原記録の真正性や権限をスクリプトが検証することはできず、外部の承認審査の通過も保証しない。
+
+確認不能・不一致・審査拒否なら作業を止める。親に実行ID、Issue、停止段階、未確認項目、既存ブランチ・SHA、検証結果、PR有無と使用枠を返す。証拠を後付けせず、再送・別経路への切り替えをしない。親が原記録を確認できなければ人間の判断を待つ。個別の手動依頼は定期実行の権限や起票証拠として使わず、手動補完として区別する。
+
 ### ローカル判定
 
 ライブラリ直下で `python3 scripts/draft_gate.py < record.json`。入力例は架空。実行履歴から確認済みの事実だけを転記する。判定は権限を付与せず、GitHub検索や枠の予約も行わない。
 
 ```json
-{"isolated_authorized":true,"contract_safe":true,"verified":true,"fresh_search":true,"unique":true,"used":0,"needed":2,"kind":"maintenance","benefit":true,"preserved":true}
+{
+  "run_id":"E2N-D-20270101-0900", "repository":"sasakura870/Experience2Notion_App",
+  "issue_number":123, "origin_checked":true,
+  "creation":{
+    "run_id":"E2N-D-20270101-0900", "operation_ref":"parent/event/1",
+    "permission_ref":"parent/authorization/1",
+    "html_url":"https://github.com/sasakura870/Experience2Notion_App/issues/123",
+    "node_id":"I_fixture", "created_at":"2027-01-01T00:03:10Z"
+  },
+  "github_issue":{
+    "html_url":"https://github.com/sasakura870/Experience2Notion_App/issues/123",
+    "node_id":"I_fixture", "created_at":"2027-01-01T00:03:10Z"
+  },
+  "isolated_authorized":true,"contract_safe":true,"verified":true,"fresh_search":true,
+  "unique":true,"used":0,"needed":1,"kind":"maintenance","benefit":true,"preserved":true
+}
 ```
 
 順に隔離と実装・push・Draft許可、契約維持、両検証成功、直前の再検索とSHA一致、重複・結果不明なしを示す。usedは同じ実行IDで両側に作成済みの全状態の件数、neededは未作成分。bugではbenefit・preservedの代わりにfailed_before・passed_afterを使う。
